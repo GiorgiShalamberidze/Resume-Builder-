@@ -1,0 +1,167 @@
+"use client";
+
+import * as React from "react";
+import type { CvTemplateId } from "@/lib/cvTypes";
+import { createDefaultCvData } from "@/lib/cvTypes";
+import type { CvPresetId } from "@/lib/cvPresets";
+import { cvPresetLabels, getPreset } from "@/lib/cvPresets";
+import { exportPreviewToPdf, getExportCount, incrementExportCount } from "@/lib/exportPdf";
+import { CvForm } from "@/components/CvForm";
+import { CvPreview } from "@/components/CvPreview";
+import { LinkedInTips } from "@/components/LinkedInTips";
+import { JobMatchChecker } from "@/components/JobMatchChecker";
+import { Button } from "@/components/ui/Button";
+
+const templateLabels: Record<CvTemplateId, string> = {
+  modern: "Modern",
+  classic: "Classic",
+};
+
+export function CvBuilder() {
+  const [data, setData] = React.useState(() => createDefaultCvData());
+  const [selectedPreset, setSelectedPreset] =
+    React.useState<CvPresetId>("junior-dev");
+  const [exportCount, setExportCount] = React.useState(0);
+  const [showPaywall, setShowPaywall] = React.useState(false);
+  const [isExporting, setIsExporting] = React.useState(false);
+  const previewRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    setExportCount(getExportCount());
+  }, []);
+
+  const handleApplyPreset = () => {
+    setData(getPreset(selectedPreset));
+  };
+
+  const handleExport = async () => {
+    const currentCount = getExportCount();
+    if (currentCount >= 1) {
+      setShowPaywall(true);
+      return;
+    }
+    try {
+      setIsExporting(true);
+      await exportPreviewToPdf(previewRef.current, "cv-ge.pdf");
+      incrementExportCount();
+      setExportCount(getExportCount());
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-dvh bg-zinc-50">
+      <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/80 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+          <div className="min-w-0">
+            <div className="text-sm font-semibold text-zinc-900">
+              AI Resume Builder
+            </div>
+            <div className="text-xs text-zinc-500">
+              ქართული CV გენერატორი — template + preview
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <div className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-2 py-1">
+              <span className="hidden text-xs text-zinc-500 sm:inline">
+                პროფილი:
+              </span>
+              <select
+                className="rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs text-zinc-800"
+                value={selectedPreset}
+                onChange={(e) =>
+                  setSelectedPreset(e.target.value as CvPresetId)
+                }
+              >
+                {(Object.keys(cvPresetLabels) as CvPresetId[]).map((id) => (
+                  <option key={id} value={id}>
+                    {cvPresetLabels[id]}
+                  </option>
+                ))}
+              </select>
+              <Button variant="secondary" onClick={handleApplyPreset} className="px-2 py-1 text-xs">
+                ტექსტის შევსება
+              </Button>
+            </div>
+
+            <div className="hidden sm:block text-xs text-zinc-500">Template:</div>
+            <div className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white p-1">
+              {(["modern", "classic"] as const).map((id) => {
+                const active = data.templateId === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setData((d) => ({ ...d, templateId: id }))}
+                    className={[
+                      "rounded-lg px-3 py-1.5 text-xs font-medium",
+                      active
+                        ? "bg-zinc-900 text-white"
+                        : "text-zinc-700 hover:bg-zinc-50",
+                    ].join(" ")}
+                  >
+                    {templateLabels[id]}
+                  </button>
+                );
+              })}
+            </div>
+
+            <Button
+              variant="primary"
+              onClick={handleExport}
+              disabled={isExporting}
+              className="text-xs sm:text-sm"
+            >
+              {isExporting ? "ექსპორტი..." : "Download PDF"}
+            </Button>
+
+            <Button
+              variant="secondary"
+              onClick={() => setData(createDefaultCvData())}
+              className="hidden sm:inline-flex"
+            >
+              Reset Demo
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-2">
+        <div className="space-y-6">
+          <CvForm data={data} onChange={setData} />
+          <LinkedInTips
+            linkedin={data.basics.linkedin}
+            title={data.basics.title}
+            summary={data.basics.summary}
+          />
+          <JobMatchChecker data={data} />
+        </div>
+        <div className="lg:sticky lg:top-[76px] lg:h-[calc(100dvh-88px)]">
+          <CvPreview data={data} previewRef={previewRef} />
+        </div>
+      </main>
+
+      {showPaywall ? (
+        <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/40 px-4">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-lg">
+            <h2 className="text-sm font-semibold text-zinc-900">
+              1 უფასო PDF უკვე გამოიყენე
+            </h2>
+            <p className="mt-2 text-sm text-zinc-600">
+              ამ ვერსიაში დამატებითი ექსპორტები დაბლოკილია. რეალურ პროდუქტში აქ
+              ჩაერთვება გადახდის ფანჯარა (ერთი დოკუმენტი ან პატარა subscription).
+            </p>
+            <div className="mt-4 flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setShowPaywall(false)}>
+                დახურვა
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
