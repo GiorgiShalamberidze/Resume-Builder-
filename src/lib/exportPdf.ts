@@ -15,7 +15,7 @@ export async function exportPreviewToPdf(
     scale: window.devicePixelRatio || 2,
     useCORS: true,
     backgroundColor: "#ffffff",
-  });
+  } as Parameters<typeof html2canvas>[1]);
 
   const imgData = canvas.toDataURL("image/png");
 

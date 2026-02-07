@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import type { CvTemplateId } from "@/lib/cvTypes";
-import { createDefaultCvData } from "@/lib/cvTypes";
+import { createDefaultCvData, createEmptyCvData } from "@/lib/cvTypes";
+import { clearCvData, getInitialCvData, saveCvData } from "@/lib/cvStorage";
 import type { CvPresetId } from "@/lib/cvPresets";
 import { cvPresetLabels, getPreset } from "@/lib/cvPresets";
 import { exportPreviewToPdf, getExportCount, incrementExportCount } from "@/lib/exportPdf";
@@ -18,7 +19,7 @@ const templateLabels: Record<CvTemplateId, string> = {
 };
 
 export function CvBuilder() {
-  const [data, setData] = React.useState(() => createDefaultCvData());
+  const [data, setData] = React.useState(() => createEmptyCvData());
   const [selectedPreset, setSelectedPreset] =
     React.useState<CvPresetId>("junior-dev");
   const [exportCount, setExportCount] = React.useState(0);
@@ -27,8 +28,13 @@ export function CvBuilder() {
   const previewRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
+    setData(getInitialCvData());
     setExportCount(getExportCount());
   }, []);
+
+  React.useEffect(() => {
+    saveCvData(data);
+  }, [data]);
 
   const handleApplyPreset = () => {
     setData(getPreset(selectedPreset));
@@ -119,10 +125,13 @@ export function CvBuilder() {
 
             <Button
               variant="secondary"
-              onClick={() => setData(createDefaultCvData())}
+              onClick={() => {
+                clearCvData();
+                setData(createEmptyCvData());
+              }}
               className="hidden sm:inline-flex"
             >
-              Reset Demo
+              გასუფთავება
             </Button>
           </div>
         </div>

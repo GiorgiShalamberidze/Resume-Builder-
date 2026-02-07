@@ -9,6 +9,108 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
 import { SectionOrderControl } from "@/components/SectionOrderControl";
 
+function AiSummaryButton({
+  data,
+  onResult,
+}: {
+  data: CvData;
+  onResult: (summary: string) => void;
+}) {
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const handleClick = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "summary", data }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "შეცდომა");
+      onResult(json.summary ?? "");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "შეცდომა");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button
+        variant="secondary"
+        onClick={handleClick}
+        disabled={loading}
+        className="text-xs"
+      >
+        {loading ? "AI მუშაობს..." : "AI-ით შეჯამების გენერაცია"}
+      </Button>
+      {error && (
+        <span className="text-xs text-red-600">{error}</span>
+      )}
+    </div>
+  );
+}
+
+function AiBulletsButton({
+  role,
+  company,
+  bullets,
+  onResult,
+}: {
+  role: string;
+  company: string;
+  bullets: string[];
+  onResult: (bullets: string[]) => void;
+}) {
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const handleClick = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "bullets",
+          role,
+          company,
+          currentBullets: bullets,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "შეცდომა");
+      const arr = json.bullets ?? [];
+      onResult(Array.isArray(arr) ? arr : []);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "შეცდომა");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button
+        variant="secondary"
+        onClick={handleClick}
+        disabled={loading}
+        className="text-xs"
+      >
+        {loading ? "AI მუშაობს..." : "AI-ით ბულეტების გაუმჯობესება"}
+      </Button>
+      {error && (
+        <span className="text-xs text-red-600">{error}</span>
+      )}
+    </div>
+  );
+}
+
 type Props = {
   data: CvData;
   onChange: (next: CvData) => void;
@@ -134,12 +236,15 @@ export function CvForm({ data, onChange }: Props) {
           </Field>
           <div className="sm:col-span-2">
             <Field label="შეჯამება" hint="2–4 წინადადება">
-              <Textarea
-                rows={4}
-                value={b.summary}
-                onChange={(e) => onChange(setBasics(data, "summary", e.target.value))}
-                placeholder="მოკლედ აღწერე გამოცდილება და რა მიმართულებით მუშაობ."
-              />
+              <div className="space-y-2">
+                <Textarea
+                  rows={4}
+                  value={b.summary}
+                  onChange={(e) => onChange(setBasics(data, "summary", e.target.value))}
+                  placeholder="მოკლედ აღწერე გამოცდილება და რა მიმართულებით მუშაობ."
+                />
+                <AiSummaryButton data={data} onResult={(s) => onChange(setBasics(data, "summary", s))} />
+              </div>
             </Field>
           </div>
         </div>
@@ -277,14 +382,22 @@ export function CvForm({ data, onChange }: Props) {
                 </Field>
                 <div className="sm:col-span-2">
                   <Field label="ბულეტები" hint="თითო ხაზზე ერთი პუნქტი">
-                    <Textarea
-                      rows={4}
-                      value={e.bullets.join("\n")}
-                      onChange={(ev) =>
-                        updateExp(e.id, { bullets: ev.target.value.split("\n") })
-                      }
-                      placeholder={"მაგ:\n- პასუხისმგებლობა 1\n- შედეგი 2"}
-                    />
+                    <div className="space-y-2">
+                      <Textarea
+                        rows={4}
+                        value={e.bullets.join("\n")}
+                        onChange={(ev) =>
+                          updateExp(e.id, { bullets: ev.target.value.split("\n") })
+                        }
+                        placeholder={"მაგ:\n- პასუხისმგებლობა 1\n- შედეგი 2"}
+                      />
+                      <AiBulletsButton
+                        role={e.role}
+                        company={e.company}
+                        bullets={e.bullets}
+                        onResult={(bullets) => updateExp(e.id, { bullets })}
+                      />
+                    </div>
                   </Field>
                 </div>
               </div>

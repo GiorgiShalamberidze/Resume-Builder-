@@ -10,7 +10,7 @@ export function CvPreview({
   previewRef,
 }: {
   data: CvData;
-  previewRef: React.RefObject<HTMLDivElement>;
+  previewRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const Template =
     data.templateId === "classic" ? ClassicTemplate : ModernTemplate;

@@ -57,6 +57,27 @@ export type CvData = {
   mainSectionsOrder: CvMainSectionId[];
 };
 
+export function createEmptyCvData(): CvData {
+  return {
+    templateId: "modern",
+    basics: {
+      fullName: "",
+      title: "",
+      location: "",
+      email: "",
+      phone: "",
+      linkedin: "",
+      summary: "",
+    },
+    experience: [],
+    education: [],
+    skills: [],
+    languages: [],
+    projects: [],
+    mainSectionsOrder: ["experience", "projects", "education"],
+  };
+}
+
 export function createDefaultCvData(): CvData {
   return {
     templateId: "modern",
