@@ -11,7 +11,7 @@ export function LinkedInTips({ linkedin, title, summary }: Props) {
   const shortSummary = summary.trim().length > 0 && summary.trim().length < 160;
 
   return (
-    <section className="rounded-2xl border border-dashed border-zinc-300 bg-zinc-50/80 p-4 text-sm text-zinc-700">
+    <section className="rounded-2xl border border-dashed border-zinc-300 bg-gradient-to-br from-zinc-50 to-zinc-100/80 p-5 text-sm text-zinc-700 shadow-sm">
       <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-600">
         LinkedIn რჩევები
       </h2>

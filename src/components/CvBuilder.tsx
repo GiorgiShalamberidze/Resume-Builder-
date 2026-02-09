@@ -11,11 +11,16 @@ import { CvForm } from "@/components/CvForm";
 import { CvPreview } from "@/components/CvPreview";
 import { LinkedInTips } from "@/components/LinkedInTips";
 import { JobMatchChecker } from "@/components/JobMatchChecker";
+import { JobsSection } from "@/components/JobsSection";
 import { Button } from "@/components/ui/Button";
 
 const templateLabels: Record<CvTemplateId, string> = {
   modern: "Modern",
   classic: "Classic",
+  minimal: "Minimal",
+  creative: "Creative",
+  executive: "Executive",
+  beige: "Beige",
 };
 
 export function CvBuilder() {
@@ -57,20 +62,25 @@ export function CvBuilder() {
   };
 
   return (
-    <div className="min-h-dvh bg-zinc-50">
-      <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+    <div className="min-h-dvh bg-gradient-to-br from-slate-50 via-zinc-50 to-stone-50">
+      <header className="sticky top-0 z-10 border-b border-zinc-200/80 bg-white/90 shadow-sm backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
           <div className="min-w-0">
-            <div className="text-sm font-semibold text-zinc-900">
-              AI Resume Builder
+            <div className="flex items-center gap-2">
+              <span className="text-lg font-bold tracking-tight text-zinc-900">
+                AI Resume Builder
+              </span>
+              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
+                ქართული
+              </span>
             </div>
-            <div className="text-xs text-zinc-500">
-              ქართული CV გენერატორი — template + preview
+            <div className="mt-0.5 text-xs text-zinc-500">
+              შექმენი პროფესიული CV თანამედროვე შაბლონებით
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <div className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-2 py-1">
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            <div className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 shadow-sm">
               <span className="hidden text-xs text-zinc-500 sm:inline">
                 პროფილი:
               </span>
@@ -92,9 +102,9 @@ export function CvBuilder() {
               </Button>
             </div>
 
-            <div className="hidden sm:block text-xs text-zinc-500">Template:</div>
-            <div className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white p-1">
-              {(["modern", "classic"] as const).map((id) => {
+            <div className="hidden sm:block text-xs font-medium text-zinc-500">შაბლონი:</div>
+            <div className="flex max-w-[280px] gap-1 overflow-x-auto rounded-xl border border-zinc-200 bg-white p-1.5 shadow-sm sm:max-w-none">
+              {(["modern", "classic", "minimal", "creative", "executive", "beige"] as const).map((id) => {
                 const active = data.templateId === id;
                 return (
                   <button
@@ -102,10 +112,10 @@ export function CvBuilder() {
                     type="button"
                     onClick={() => setData((d) => ({ ...d, templateId: id }))}
                     className={[
-                      "rounded-lg px-3 py-1.5 text-xs font-medium",
+                      "shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors",
                       active
-                        ? "bg-zinc-900 text-white"
-                        : "text-zinc-700 hover:bg-zinc-50",
+                        ? "bg-zinc-900 text-white shadow-sm"
+                        : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900",
                     ].join(" ")}
                   >
                     {templateLabels[id]}
@@ -137,7 +147,7 @@ export function CvBuilder() {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-2">
+      <main className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-8 lg:grid-cols-2">
         <div className="space-y-6">
           <CvForm data={data} onChange={setData} />
           <LinkedInTips
@@ -146,6 +156,7 @@ export function CvBuilder() {
             summary={data.basics.summary}
           />
           <JobMatchChecker data={data} />
+          <JobsSection />
         </div>
         <div className="lg:sticky lg:top-[76px] lg:h-[calc(100dvh-88px)]">
           <CvPreview data={data} previewRef={previewRef} />
@@ -153,8 +164,8 @@ export function CvBuilder() {
       </main>
 
       {showPaywall ? (
-        <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/40 px-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-lg">
+        <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl ring-1 ring-zinc-200">
             <h2 className="text-sm font-semibold text-zinc-900">
               1 უფასო PDF უკვე გამოიყენე
             </h2>

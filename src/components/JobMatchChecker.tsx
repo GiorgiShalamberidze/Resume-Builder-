@@ -88,7 +88,7 @@ export function JobMatchChecker({ data }: Props) {
   };
 
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white p-4">
+    <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm ring-1 ring-zinc-100">
       <h2 className="text-sm font-semibold text-zinc-900">
         ვაკანსიასთან შესაბამისობა (ATS checker — მარტივი)
       </h2>

@@ -186,7 +186,7 @@ export function CvForm({ data, onChange }: Props) {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-zinc-200 bg-white p-4">
+      <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm ring-1 ring-zinc-100">
         <h2 className="text-sm font-semibold text-zinc-900">ძირითადი ინფორმაცია</h2>
 
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -252,7 +252,7 @@ export function CvForm({ data, onChange }: Props) {
 
       <SectionOrderControl data={data} onChange={onChange} />
 
-      <section className="rounded-2xl border border-zinc-200 bg-white p-4">
+      <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm ring-1 ring-zinc-100">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-sm font-semibold text-zinc-900">პროექტები</h2>
           <Button variant="secondary" onClick={addProject}>
@@ -327,7 +327,7 @@ export function CvForm({ data, onChange }: Props) {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-zinc-200 bg-white p-4">
+      <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm ring-1 ring-zinc-100">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-sm font-semibold text-zinc-900">გამოცდილება</h2>
           <Button variant="secondary" onClick={addExperience}>

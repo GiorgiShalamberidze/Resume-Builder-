@@ -1,5 +1,41 @@
 import type React from "react";
 
+function convertUnsupportedColorsToRgb(clone: HTMLElement): void {
+  const doc = clone.ownerDocument;
+  const win = doc.defaultView;
+  const root = doc.body ?? doc.documentElement;
+  if (!win || !root) return;
+
+  const temp = doc.createElement("div");
+  temp.style.position = "absolute";
+  temp.style.left = "-9999px";
+  temp.style.visibility = "hidden";
+  root.appendChild(temp);
+
+  const walk = (el: Element) => {
+    const htmlEl = el as HTMLElement;
+    const style = win.getComputedStyle(htmlEl);
+    const props = ["color", "backgroundColor", "borderColor", "borderTopColor", "borderRightColor", "borderBottomColor", "borderLeftColor", "outlineColor"] as const;
+
+    for (const prop of props) {
+      const val = style[prop];
+      if (val && /lab\(|oklch\(|lch\(|color\(/.test(val)) {
+        temp.style[prop] = val;
+        const rgb = win.getComputedStyle(temp)[prop];
+        if (rgb && !/lab\(|oklch\(|lch\(|color\(/.test(rgb)) {
+          htmlEl.style[prop] = rgb;
+        }
+      }
+    }
+    for (let i = 0; i < el.children.length; i++) {
+      walk(el.children[i]);
+    }
+  };
+
+  walk(clone);
+  root.removeChild(temp);
+}
+
 export async function exportPreviewToPdf(
   element: HTMLDivElement | null,
   filename = "cv.pdf",
@@ -15,6 +51,9 @@ export async function exportPreviewToPdf(
     scale: window.devicePixelRatio || 2,
     useCORS: true,
     backgroundColor: "#ffffff",
+    onclone: (_document: Document, clonedElement: HTMLElement) => {
+      convertUnsupportedColorsToRgb(clonedElement);
+    },
   } as Parameters<typeof html2canvas>[1]);
 
   const imgData = canvas.toDataURL("image/png");

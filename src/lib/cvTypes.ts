@@ -1,4 +1,4 @@
-export type CvTemplateId = "classic" | "modern";
+export type CvTemplateId = "classic" | "modern" | "minimal" | "creative" | "executive" | "beige";
 
 export type CvBasics = {
   fullName: string;

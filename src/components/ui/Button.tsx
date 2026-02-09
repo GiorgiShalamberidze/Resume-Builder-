@@ -10,7 +10,7 @@ type Props = React.ComponentPropsWithoutRef<"button"> & {
 
 const variantClass: Record<Variant, string> = {
   primary:
-    "bg-zinc-900 text-white hover:bg-zinc-800 focus:ring-zinc-900/20 border-zinc-900",
+    "bg-emerald-600 text-white hover:bg-emerald-700 focus:ring-emerald-500/30 border-emerald-600 shadow-sm",
   secondary:
     "bg-white text-zinc-900 hover:bg-zinc-50 focus:ring-zinc-900/10 border-zinc-200",
   danger:
